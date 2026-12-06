@@ -1,5 +1,12 @@
 import { ByteArray, Bytes } from './temp_lib/index';
 
+export function testEmptyBytes(): void {
+  const empty = ByteArray.fromHexString('0x');
+  assert(ByteArray.empty() == empty);
+  assert(Bytes.empty() == empty);
+  assert(ByteArray.fromI32(0) == ByteArray.fromHexString('0x00000000'));
+}
+
 // Test some Bytes methods.
 export function testBytesWithByteArray(): void {
   const longArray = new ByteArray(5);
