@@ -1,6 +1,18 @@
 /* eslint-disable no-self-compare */
 import { BigInt, ByteArray, Bytes } from './temp_lib/index';
 
+function minusOne(compact: bool): BigInt {
+  return compact ? BigInt.fromSignedBytes(Bytes.fromHexString('0xff')) : BigInt.fromI32(-1);
+}
+
+export function negativeToU32(compact: bool): u32 {
+  return minusOne(compact).toU32();
+}
+
+export function negativeToU64(compact: bool): u64 {
+  return minusOne(compact).toU64();
+}
+
 // Test some BigInt methods.
 export function testBigInt(): void {
   const minusFiveBytes = new ByteArray(2);
@@ -25,10 +37,12 @@ export function testBigInt(): void {
 
   const x = new ByteArray(1);
   x[0] = 255;
+  assert(x.toU32() == 255 && x.toU64() == 255);
   assert(BigInt.fromUnsignedBytes(Bytes.fromByteArray(x)) == BigInt.fromI32(255));
 
   const zero = BigInt.fromSignedBytes(Bytes.fromByteArray(new ByteArray(0)));
   assert(zero.isZero() && zero.isI32());
+  assert(zero.toU32() == 0 && zero.toU64() == 0);
   assert(zero != five);
   assert(zero != minusFive);
   assert(minusFive < zero && minusFive <= zero);
@@ -91,8 +105,8 @@ export function testBigInt(): void {
   a = BigInt.fromI64(I64.MIN_VALUE);
   b = BigInt.fromI64(I64.MAX_VALUE);
   c = BigInt.fromI64(0);
-  assert(a < b && a <= b, `a: ${a.toU64()}, b: ${b.toU64()}`);
-  assert(b > a && b >= a, `a: ${a.toU64()}, b: ${b.toU64()}`);
+  assert(a < b && a <= b, `a: ${a.toI64()}, b: ${b.toI64()}`);
+  assert(b > a && b >= a, `a: ${a.toI64()}, b: ${b.toI64()}`);
   assert(a.toI64() == -9_223_372_036_854_775_808, `Actual value ${a.toI64()}`);
   assert(b.toI64() == 9_223_372_036_854_775_807, `Actual value ${b.toI64()}`);
   assert(c.toI64() == 0, `Actual value ${c.toI64()}`);
