@@ -705,7 +705,7 @@ describe('Schema code generator', { concurrent: true }, () => {
           name: 'get workers',
           params: [],
           returnType: new NamedType('WorkerLoader'),
-          body: "\n      return new WorkerLoader('Task', this.get('id')!.toString(), 'workers')\n    ",
+          body: "\n      return new WorkerLoader('Task', this.get('id')!.toI64().toString(), 'workers')\n    ",
         },
       ],
     });

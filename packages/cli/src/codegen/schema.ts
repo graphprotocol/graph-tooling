@@ -100,16 +100,14 @@ class IdField {
     }
   }
 
-  tsValueToString() {
+  tsValueToString(value: string) {
     switch (this.kind) {
       case IdField.BYTES:
-        return 'id.toBytes().toHexString()';
+        return `${value}.toBytes().toHexString()`;
       case IdField.INT8:
-        return 'id.toI64().toString()';
-      case IdField.STRING:
-        return 'id.toString()';
+        return `${value}.toI64().toString()`;
       default:
-        return 'id.toString()';
+        return `${value}.toString()`;
     }
   }
 
@@ -336,7 +334,7 @@ export default class SchemaCodeGenerator {
         if (id) {
           assert(id.kind == ${idField.tsValueKind()},
                  \`Entities of type ${entityName} must have an ID of type ${idField.gqlTypeName()} but the id '\${id.displayData()}' is of type \${id.displayKind()}\`)
-          store.set('${entityName}', ${idField.tsValueToString()}, this)
+          store.set('${entityName}', ${idField.tsValueToString('id')}, this)
         }`,
       ),
 
@@ -458,16 +456,14 @@ export default class SchemaCodeGenerator {
       obj,
     );
 
-    const idf = IdField.fromTypeDef(entityDef);
-    const idIsBytes = idf.typeName() == 'Bytes';
-    const toValueString = idIsBytes ? '.toBytes().toHexString()' : '.toString()';
+    const id = IdField.fromTypeDef(entityDef).tsValueToString("this.get('id')!");
 
     return tsCodegen.method(
       `get ${safeName}`,
       [],
       returnType,
       `
-        return new ${returnType}('${entityName}', this.get('id')!${toValueString}, '${name}')
+        return new ${returnType}('${entityName}', ${id}, '${name}')
       `,
     );
   }
