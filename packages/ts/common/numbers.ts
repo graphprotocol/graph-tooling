@@ -134,6 +134,7 @@ export class BigInt extends Uint8Array {
   }
 
   toU32(): u32 {
+    assert(!this.isNegative(), 'Cannot convert a negative BigInt to u32');
     const uint8Array = changetype<Uint8Array>(this);
     const byteArray = changetype<ByteArray>(uint8Array);
     return byteArray.toU32();
@@ -146,6 +147,7 @@ export class BigInt extends Uint8Array {
   }
 
   toU64(): u64 {
+    assert(!this.isNegative(), 'Cannot convert a negative BigInt to u64');
     const uint8Array = changetype<Uint8Array>(this);
     const byteArray = changetype<ByteArray>(uint8Array);
     return byteArray.toU64();
@@ -153,6 +155,10 @@ export class BigInt extends Uint8Array {
 
   toBigDecimal(): BigDecimal {
     return new BigDecimal(this);
+  }
+
+  private isNegative(): boolean {
+    return this.length > 0 && this[this.length - 1] >> 7 == 1;
   }
 
   isZero(): boolean {
@@ -280,8 +286,8 @@ export class BigInt extends Uint8Array {
    */
   static compare(a: BigInt, b: BigInt): i32 {
     // Check if a and b have the same sign.
-    const aIsNeg = a.length > 0 && a[a.length - 1] >> 7 == 1;
-    const bIsNeg = b.length > 0 && b[b.length - 1] >> 7 == 1;
+    const aIsNeg = a.isNegative();
+    const bIsNeg = b.isNegative();
 
     if (!aIsNeg && bIsNeg) {
       return 1;

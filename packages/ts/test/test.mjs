@@ -1,6 +1,7 @@
 // TODO: disabling eslint for now
 // We need to re-do this and use TS instead of JS
 import fs from 'fs';
+import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'string_decoder';
@@ -45,8 +46,6 @@ async function main() {
 
     for (const file of ['test/bigInt.ts', 'test/bytes.ts', 'test/entity.ts', 'test/yaml.ts'])
       await testFile(file, outputWasmPath);
-  } catch (e) {
-    console.error(e);
   } finally {
     fs.unlinkSync('test/temp_lib/common/collections.ts');
     fs.unlinkSync('test/temp_lib/common/conversion.ts');
@@ -108,6 +107,13 @@ async function testFile(sourceFile, outputWasmPath) {
   });
 
   console.log(`Running "${sourceFile}" tests...`);
+  if (sourceFile === 'test/bigInt.ts') {
+    const { negativeToU32, negativeToU64 } = wasm_module.instance.exports;
+    for (const compact of [true, false]) {
+      assert.throws(() => negativeToU32(compact), /negative BigInt to u32/);
+      assert.throws(() => negativeToU64(compact), /negative BigInt to u64/);
+    }
+  }
   for (const [testName, testFn] of Object.entries(wasm_module.instance.exports)) {
     if (typeof testFn === 'function' && testName.startsWith('test')) {
       console.log(`Running "${testName}"...`);
