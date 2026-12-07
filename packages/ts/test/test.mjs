@@ -45,8 +45,6 @@ async function main() {
 
     for (const file of ['test/bigInt.ts', 'test/bytes.ts', 'test/entity.ts', 'test/yaml.ts'])
       await testFile(file, outputWasmPath);
-  } catch (e) {
-    console.error(e);
   } finally {
     fs.unlinkSync('test/temp_lib/common/collections.ts');
     fs.unlinkSync('test/temp_lib/common/conversion.ts');

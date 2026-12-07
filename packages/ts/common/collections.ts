@@ -63,7 +63,7 @@ export class ByteArray extends Uint8Array {
   }
 
   static empty(): ByteArray {
-    return ByteArray.fromI32(0);
+    return new ByteArray(0);
   }
 
   /**
