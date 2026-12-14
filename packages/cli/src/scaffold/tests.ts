@@ -1,6 +1,7 @@
 import { strings } from 'gluegun';
 import prettier from 'prettier';
 import { ascTypeForEthereum, ethereumFromAsc } from '../codegen/types/index.js';
+import { eventEntityName } from './mapping.js';
 
 const VARIABLES_VALUES = {
   i32: 123,
@@ -134,7 +135,7 @@ const generateExampleTest = (
   indexEvents?: boolean,
   importTypes?: string,
 ) => {
-  const entity = indexEvents ? String(event._alias) : 'ExampleEntity';
+  const entity = indexEvents ? eventEntityName(event, contract) : 'ExampleEntity';
   const eventInputs = event.inputs;
   const eventName = event._alias;
 

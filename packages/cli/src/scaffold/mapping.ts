@@ -88,17 +88,23 @@ export const generateEventFieldAssignments = (
     { assignments: [], imports: [] },
   );
 
+export const eventEntityName = (
+  event: { _alias: string; collision?: boolean },
+  contractName: string | undefined,
+) => (event.collision ? `${contractName}${event._alias}` : event._alias);
+
 export const generateEventIndexingHandlers = (events: any[], contractName: string) => {
   const eventFieldAssignments = events.map(event => ({
     event,
+    entity: eventEntityName(event, contractName),
     ...generateEventFieldAssignments(event, contractName),
   }));
   const allImports = [...new Set(eventFieldAssignments.map(({ imports }) => imports).flat())];
 
-  const eventHandlers = eventFieldAssignments.map(({ event, assignments }) => {
+  const eventHandlers = eventFieldAssignments.map(({ event, entity, assignments }) => {
     return `
   export function handle${event._alias}(event: ${event._alias}Event): void {
-    let entity = new ${event._alias}(event.transaction.hash.concatI32(event.logIndex.toI32()))
+    let entity = new ${entity}(event.transaction.hash.concatI32(event.logIndex.toI32()))
     ${assignments.join('\n')}
 
     entity.blockNumber = event.block.number
@@ -114,7 +120,7 @@ export const generateEventIndexingHandlers = (events: any[], contractName: strin
   import { ${events.map(
     event => `${event._alias} as ${event._alias}Event`,
   )}} from '../generated/${contractName}/${contractName}'
-  import { ${events.map(event => event._alias)} } from '../generated/schema'
+  import { ${eventFieldAssignments.map(({ entity }) => entity)} } from '../generated/schema'
   ${
     allImports.length > 0
       ? `import { ${allImports.join(', ')} } from '@graphprotocol/graph-ts'`

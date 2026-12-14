@@ -124,6 +124,27 @@ describe('Ethereum subgraph scaffolding', () => {
     expect(await scaffoldWithIndexEvents.generateMapping()).toMatchSnapshot();
   });
 
+  test('uses contract-prefixed entities without renaming colliding ABI events', async () => {
+    const abi = new ABI(
+      'Contract',
+      undefined,
+      immutable.fromJS([
+        { ...TEST_EVENT, collision: true },
+        { ...OVERLOADED_EVENT, collision: true },
+        TEST_TUPLE_ARRAY_EVENT,
+      ]),
+    );
+    const added = new Scaffold({ ...scaffoldOptions, abi, indexEvents: true });
+    const mapping = await added.generateMapping();
+    const tests = await added.generateTests();
+
+    expect(mapping).toContain('handleExampleEvent(event: ExampleEventEvent)');
+    expect(mapping).toContain('new ContractExampleEvent(');
+    expect(mapping).toContain('new ContractExampleEvent1(');
+    expect(mapping).toContain('new TupleArrayEvent(');
+    expect(tests?.['contract.test.ts']).toContain('assert.entityCount("ContractExampleEvent", 1)');
+  });
+
   test('Mapping handles tuple array type conversion', async () => {
     expect(await scaffold.generateMapping()).toMatchSnapshot();
   });
