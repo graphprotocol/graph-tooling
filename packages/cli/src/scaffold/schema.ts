@@ -2,7 +2,7 @@ import immutable from 'immutable';
 import { ascTypeForProtocol, valueTypeForAsc } from '../codegen/types/index.js';
 import * as util from '../codegen/util.js';
 import Protocol from '../protocols/index.js';
-import { renameNameIfNeeded } from './mapping.js';
+import { eventEntityName, renameNameIfNeeded } from './mapping.js';
 
 export function abiEvents(abi: { data: immutable.Collection<any, any> }) {
   return util.disambiguateNames({
@@ -67,9 +67,7 @@ export const generateEventType = (
   protocolName: string,
   contractName: string | undefined,
 ) => {
-  return `type ${
-    event.collision ? `${contractName}${event._alias}` : event._alias
-  } @entity(immutable: true) {
+  return `type ${eventEntityName(event, contractName)} @entity(immutable: true) {
         id: Bytes!
         ${event.inputs
           .reduce((acc: any[], input: any, index: number) => {
