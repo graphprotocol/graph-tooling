@@ -3,8 +3,7 @@ import fs from 'fs-extra';
 import immutable from 'immutable';
 import AbiCodeGenerator from './codegen/abi.js';
 
-const TUPLE_ARRAY_PATTERN = /^tuple\[([0-9]*)\]$/;
-const TUPLE_MATRIX_PATTERN = /^tuple\[([0-9]*)\]\[([0-9]*)\]$/;
+const TUPLE_PATTERN = /^tuple((?:\[\d*\]){0,2})$/;
 
 const buildOldSignatureParameter = (input: immutable.Map<any, any>) => {
   return input.get('type') === 'tuple'
@@ -15,29 +14,16 @@ const buildOldSignatureParameter = (input: immutable.Map<any, any>) => {
     : String(input.get('type'));
 };
 
-const buildSignatureParameter = (input: immutable.Map<any, any>) => {
-  if (input.get('type') === 'tuple') {
-    return `(${input.get('indexed') ? 'indexed ' : ''}${input
-      .get('components')
-      .map((component: any) => buildSignatureParameter(component))
-      .join(',')})`;
+const buildSignatureParameter = (input: immutable.Map<any, any>): string => {
+  const type = input.get('type');
+  const indexed = input.get('indexed') ? 'indexed ' : '';
+  const tuple = TUPLE_PATTERN.exec(type);
+  if (!tuple) {
+    return `${indexed}${type}`;
   }
-  if (input.get('type').match(TUPLE_ARRAY_PATTERN)) {
-    const length = input.get('type').match(TUPLE_ARRAY_PATTERN)[1];
-    return `(${input.get('indexed') ? 'indexed ' : ''}${input
-      .get('components')
-      .map((component: any) => buildSignatureParameter(component))
-      .join(',')})[${length || ''}]`;
-  }
-  if (input.get('type').match(TUPLE_MATRIX_PATTERN)) {
-    const length1 = input.get('type').match(TUPLE_MATRIX_PATTERN)[1];
-    const length2 = input.get('type').match(TUPLE_MATRIX_PATTERN)[2];
-    return `(${input.get('indexed') ? 'indexed ' : ''}${input
-      .get('components')
-      .map((component: any) => buildSignatureParameter(component))
-      .join(',')})[${length1 || ''}][${length2 || ''}]`;
-  }
-  return `${input.get('indexed') ? 'indexed ' : ''}${input.get('type')}`;
+
+  const components = input.get('components').map(buildSignatureParameter).join(',');
+  return `${indexed}(${components})${tuple[1]}`;
 };
 
 export default class ABI {
