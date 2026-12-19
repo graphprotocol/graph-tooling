@@ -8,7 +8,7 @@ import ABI from '../protocols/ethereum/abi.js';
 import Protocol from '../protocols/index.js';
 import Scaffold from '../scaffold/index.js';
 import { generateEventIndexingHandlers } from '../scaffold/mapping.js';
-import { abiEvents, generateEventType } from '../scaffold/schema.js';
+import { generateEventType, mappingEvents } from '../scaffold/schema.js';
 import { generateTestsFiles } from '../scaffold/tests.js';
 import { Spinner, step } from './spinner.js';
 
@@ -141,7 +141,7 @@ export const writeSchema = async (
   contractName: string,
 ) => {
   const events = protocol.hasEvents()
-    ? abiEvents(abi)
+    ? mappingEvents(abi)
         .filter(event => !entities.includes(event.get('name')))
         .toJS()
     : [];
@@ -163,7 +163,7 @@ export const writeMapping = async (
   entities: any,
 ) => {
   const events = protocol.hasEvents()
-    ? abiEvents(abi)
+    ? mappingEvents(abi)
         .filter(event => !entities.includes(event.get('name')))
         .toJS()
     : [];
@@ -178,7 +178,7 @@ export const writeMapping = async (
 
 export const writeTestsFiles = async (abi: ABI, protocol: Protocol, contractName: string) => {
   const hasEvents = protocol.hasEvents();
-  const events = hasEvents ? abiEvents(abi).toJS() : [];
+  const events = hasEvents ? mappingEvents(abi).toJS() : [];
 
   if (events.length > 0) {
     // If a contract is added to a subgraph that has no tests folder

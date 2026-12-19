@@ -15,6 +15,17 @@ export function abiEvents(abi: { data: immutable.Collection<any, any> }) {
   }) as unknown as immutable.List<any>;
 }
 
+// Scaffolding must match the generated getters. Manifest signatures still use the original ABI.
+export function mappingEvents(abi: { data: immutable.Collection<any, any> }) {
+  return abiEvents(abi).map(event =>
+    event.update('inputs', (inputs: immutable.List<immutable.Map<string, any>>) =>
+      inputs.map(input =>
+        input.get('indexed') ? input.update('type', util.indexedInputType) : input,
+      ),
+    ),
+  );
+}
+
 export const protocolTypeToGraphQL = (protocol: string, name: string) => {
   const ascType = ascTypeForProtocol(protocol, name);
   // TODO: we need to figure out how to improve types

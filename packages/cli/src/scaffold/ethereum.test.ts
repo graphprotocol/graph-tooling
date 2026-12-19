@@ -108,6 +108,34 @@ describe('Ethereum subgraph scaffolding', () => {
     expect(await scaffold.generateManifest()).toMatchSnapshot();
   });
 
+  test('uses the topic bytes for indexed strings but keeps the ABI signature', async () => {
+    const abi = new ABI(
+      'Contract',
+      undefined,
+      immutable.fromJS([
+        {
+          name: 'Mint',
+          type: 'event',
+          inputs: [
+            { name: 'name', type: 'string', indexed: true },
+            { name: 'label', type: 'string' },
+          ],
+        },
+      ]),
+    );
+    const mint = new Scaffold({ ...scaffoldOptions, abi, indexEvents: true });
+    const schema = await mint.generateSchema();
+    const files = await mint.generateTests();
+    const helper = files?.['contract-utils.ts'];
+
+    expect(schema).toContain('name: Bytes!');
+    expect(schema).toContain('label: String!');
+    expect(helper).toContain('name: Bytes');
+    expect(helper).toContain('ethereum.Value.fromFixedBytes(name)');
+    expect(helper).toContain('ethereum.Value.fromString(label)');
+    expect(await mint.generateManifest()).toContain('Mint(indexed string,string)');
+  });
+
   test('Schema (default)', async () => {
     expect(await scaffold.generateSchema()).toMatchSnapshot();
   });

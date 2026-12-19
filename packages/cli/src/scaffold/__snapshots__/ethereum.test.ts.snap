@@ -248,7 +248,7 @@ exports[`Ethereum subgraph scaffolding > Schema (for indexing events) 1`] = `
   c_c3_c31: BigInt! # uint96
   c_c3_value1: String! # string
   c_c3_value2: Bytes! # bytes32
-  d: String! # string
+  d: Bytes! # bytes32
   internal_id: String! # string
   blockNumber: BigInt!
   blockTimestamp: BigInt!
@@ -296,10 +296,16 @@ import { createExampleEventEvent } from "./contract-utils"
 describe("Describe entity assertions", () => {
   beforeAll(() => {
     let a = BigInt.fromI32(234)
-    let b = [Bytes.fromI32(1234567890)]
+    let b = [
+      Bytes.fromHexString(
+        "0x0101010101010101010101010101010101010101010101010101010101010101"
+      )
+    ]
     let param2 = "Example string value"
     let c = "ethereum.Tuple Not implemented"
-    let d = "Example string value"
+    let d = Bytes.fromHexString(
+      "0x0101010101010101010101010101010101010101010101010101010101010101"
+    )
     let id = "Example string value"
     let newExampleEventEvent = createExampleEventEvent(a, b, param2, c, d, id)
     handleExampleEvent(newExampleEventEvent)
@@ -328,7 +334,7 @@ describe("Describe entity assertions", () => {
       "ExampleEvent",
       "0xa16081f360e3847006db660bae1c6d1b2e17ec2a01000000",
       "b",
-      "[1234567890]"
+      "[0x0101010101010101010101010101010101010101010101010101010101010101]"
     )
     assert.fieldEquals(
       "ExampleEvent",
@@ -346,7 +352,7 @@ describe("Describe entity assertions", () => {
       "ExampleEvent",
       "0xa16081f360e3847006db660bae1c6d1b2e17ec2a01000000",
       "d",
-      "Example string value"
+      "0x0101010101010101010101010101010101010101010101010101010101010101"
     )
 
     // More assert options:
@@ -370,7 +376,7 @@ export function createExampleEventEvent(
   b: Array<Bytes>,
   param2: string,
   c: ethereum.Tuple,
-  d: string,
+  d: Bytes,
   id: string
 ): ExampleEvent {
   let exampleEventEvent = changetype<ExampleEvent>(newMockEvent())
@@ -390,7 +396,7 @@ export function createExampleEventEvent(
     new ethereum.EventParam("c", ethereum.Value.fromTuple(c))
   )
   exampleEventEvent.parameters.push(
-    new ethereum.EventParam("d", ethereum.Value.fromString(d))
+    new ethereum.EventParam("d", ethereum.Value.fromFixedBytes(d))
   )
   exampleEventEvent.parameters.push(
     new ethereum.EventParam("id", ethereum.Value.fromString(id))
@@ -465,10 +471,16 @@ import { createExampleEventEvent } from "./contract-utils"
 describe("Describe entity assertions", () => {
   beforeAll(() => {
     let a = BigInt.fromI32(234)
-    let b = [Bytes.fromI32(1234567890)]
+    let b = [
+      Bytes.fromHexString(
+        "0x0101010101010101010101010101010101010101010101010101010101010101"
+      )
+    ]
     let param2 = "Example string value"
     let c = "ethereum.Tuple Not implemented"
-    let d = "Example string value"
+    let d = Bytes.fromHexString(
+      "0x0101010101010101010101010101010101010101010101010101010101010101"
+    )
     let id = "Example string value"
     let newExampleEventEvent = createExampleEventEvent(a, b, param2, c, d, id)
     handleExampleEvent(newExampleEventEvent)
@@ -497,7 +509,7 @@ describe("Describe entity assertions", () => {
       "ExampleEvent",
       "0xa16081f360e3847006db660bae1c6d1b2e17ec2a01000000",
       "b",
-      "[1234567890]"
+      "[0x0101010101010101010101010101010101010101010101010101010101010101]"
     )
     assert.fieldEquals(
       "ExampleEvent",
@@ -515,7 +527,7 @@ describe("Describe entity assertions", () => {
       "ExampleEvent",
       "0xa16081f360e3847006db660bae1c6d1b2e17ec2a01000000",
       "d",
-      "Example string value"
+      "0x0101010101010101010101010101010101010101010101010101010101010101"
     )
 
     // More assert options:
@@ -539,7 +551,7 @@ export function createExampleEventEvent(
   b: Array<Bytes>,
   param2: string,
   c: ethereum.Tuple,
-  d: string,
+  d: Bytes,
   id: string
 ): ExampleEvent {
   let exampleEventEvent = changetype<ExampleEvent>(newMockEvent())
@@ -559,7 +571,7 @@ export function createExampleEventEvent(
     new ethereum.EventParam("c", ethereum.Value.fromTuple(c))
   )
   exampleEventEvent.parameters.push(
-    new ethereum.EventParam("d", ethereum.Value.fromString(d))
+    new ethereum.EventParam("d", ethereum.Value.fromFixedBytes(d))
   )
   exampleEventEvent.parameters.push(
     new ethereum.EventParam("id", ethereum.Value.fromString(id))

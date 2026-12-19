@@ -9,7 +9,7 @@ import { version } from '../version.js';
 import { getDockerFile } from './get-docker-file.js';
 import { getGitIgnore } from './get-git-ignore.js';
 import { generateEventIndexingHandlers } from './mapping.js';
-import { abiEvents, generateEventType, generateExampleEntityType } from './schema.js';
+import { generateEventType, generateExampleEntityType, mappingEvents } from './schema.js';
 import { generateTestsFiles } from './tests.js';
 
 const scaffoldDebugger = debugFactory('graph-cli:scaffold');
@@ -159,7 +159,7 @@ dataSources:
 
   async generateSchema() {
     const hasEvents = this.protocol.hasEvents();
-    const events = hasEvents ? abiEvents(this.abi!).toJS() : [];
+    const events = hasEvents ? mappingEvents(this.abi!).toJS() : [];
 
     return await prettier.format(
       hasEvents && this.indexEvents
@@ -207,7 +207,7 @@ dataSources:
 
   async generateMapping() {
     const hasEvents = this.protocol.hasEvents();
-    const events = hasEvents ? abiEvents(this.abi!).toJS() : [];
+    const events = hasEvents ? mappingEvents(this.abi!).toJS() : [];
     const protocolMapping = this.protocol.getMappingScaffold();
 
     return await prettier.format(
@@ -248,7 +248,7 @@ dataSources:
 
   async generateTests() {
     const hasEvents = this.protocol.hasEvents();
-    const events = hasEvents ? abiEvents(this.abi!).toJS() : [];
+    const events = hasEvents ? mappingEvents(this.abi!).toJS() : [];
 
     return events.length > 0
       ? await generateTestsFiles(this.contractName, events, this.indexEvents)
