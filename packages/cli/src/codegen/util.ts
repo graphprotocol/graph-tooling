@@ -68,6 +68,13 @@ export function handleReservedWord(name: string): string {
   return RESERVED_WORDS.has(name) ? `${name}_` : name;
 }
 
+// Indexed dynamic values and composite types are read from the event topic as bytes32.
+export function indexedInputType(type: string) {
+  return type === 'string' || type === 'bytes' || type === 'tuple' || /\[[0-9]*\]$/.test(type)
+    ? 'bytes32'
+    : type;
+}
+
 export function isTupleType(t: string) {
   return t === 'tuple';
 }

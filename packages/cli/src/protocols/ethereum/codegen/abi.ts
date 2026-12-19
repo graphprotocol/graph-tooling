@@ -311,7 +311,7 @@ export default class AbiCodeGenerator {
     let name = inputOrOutput.get('name');
     const valueType =
       parentType === 'event' && inputOrOutput.get('indexed')
-        ? this._indexedInputType(inputOrOutput.get('type'))
+        ? util.indexedInputType(inputOrOutput.get('type'))
         : inputOrOutput.get('type');
 
     if (name === undefined || name === null || name === '') {
@@ -691,22 +691,6 @@ export default class AbiCodeGenerator {
         : util.isTupleArrayType(type)
           ? `Array<${this._tupleTypeName(inputOrOutput, index, tupleParentType, this.abi.name)}>`
           : typesCodegen.ascTypeForEthereum(type);
-  }
-
-  _indexedInputType(inputType: string) {
-    // strings, bytes and arrays are encoded and hashed to a bytes32 value
-    if (
-      inputType === 'string' ||
-      inputType === 'bytes' ||
-      inputType === 'tuple' ||
-      // the following matches arrays of the forms `uint256[]` and `uint256[12356789]`;
-      // the value type name doesn't matter here, just that the type name ends with
-      // brackets and, optionally, a number inside the brackets
-      inputType.match(/\[[0-9]*\]$/g)
-    ) {
-      return 'bytes32';
-    }
-    return inputType;
   }
 
   callableFunctions() {

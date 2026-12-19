@@ -5,7 +5,7 @@ import { ascTypeForEthereum, ethereumFromAsc } from '../codegen/types/index.js';
 const VARIABLES_VALUES = {
   i32: 123,
   BigInt: 234,
-  Bytes: 1_234_567_890,
+  Bytes: `0x${'01'.repeat(32)}`,
   Address: '0x0000000000000000000000000000000000000001',
   string: 'Example string value',
   bool: true,
@@ -63,7 +63,7 @@ const assignValue = (type: string): string | number | boolean => {
     case 'Address':
       return `Address.fromString("${VARIABLES_VALUES[type]}")`;
     case 'Bytes':
-      return `Bytes.fromI32(${VARIABLES_VALUES[type]})`;
+      return `Bytes.fromHexString("${VARIABLES_VALUES[type]}")`;
     case fetchArrayInnerType(type)?.input: {
       const innerType = fetchArrayInnerType(type)![1];
       return `[${assignValue(innerType)}]`;
