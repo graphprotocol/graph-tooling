@@ -76,7 +76,7 @@
     "copyfiles": "^2.4.1",
     "oclif": "4.16.0",
     "spawn-command": "1.0.0",
-    "strip-ansi": "7.1.2",
+    "strip-ansi": "8.0.0",
     "typescript": "5.7.3",
     "vitest": "^3.0.0"
   },
